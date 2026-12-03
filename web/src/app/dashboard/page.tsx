@@ -14,6 +14,7 @@ import { clearToken } from "@/lib/auth";
 import { useRequireAuth } from "@/lib/useRequireAuth";
 import PlanPicker from "@/components/PlanPicker";
 import SubscriptionCard from "@/components/SubscriptionCard";
+import { getMe } from "@/lib/api"
 
 export default function DashboardPage() {
   const ready = useRequireAuth();
@@ -46,6 +47,12 @@ export default function DashboardPage() {
   const cancelMutation = useMutation({
     mutationFn: (reason: string) => cancelSubscription(reason),
     onSuccess: refresh,
+  });
+
+  const meQuery = useQuery({
+    queryKey: ["me"],
+    queryFn: getMe,
+    enabled: ready,
   });
 
   if (!ready || subscriptionQuery.isPending || plansQuery.isPending) {
@@ -99,9 +106,16 @@ export default function DashboardPage() {
         />
       </section>
 
-      <Link href="/dashboard/invoices" className="underline">
-        View billing history
-      </Link>
+      <div className="flex gap-4">
+        <Link href="/dashboard/invoices" className="underline">
+          View billing history
+        </Link>
+        {meQuery.data?.role === "admin" && (
+          <Link href="/admin" className="underline">
+            Admin summary
+          </Link>
+        )}
+      </div>
     </main>
   );
 }

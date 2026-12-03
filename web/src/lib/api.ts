@@ -98,3 +98,22 @@ export const cancelSubscription = (reason?: string) =>
     method: "POST",
     body: JSON.stringify({ reason }),
 });
+
+export type Me = {
+  id: number;
+  email: string;
+  role: string;
+  created_at: string;
+};
+
+export type AdminSummary = {
+  totalUsers: number;
+  totalRevenue: number;
+  paidInvoices: number;
+  activeByPlan: { plan: string; billing_cycle: string; active_subscriptions: number }[];
+  revenueByMonth: { month: string; revenue: number }[];
+};
+
+export const getMe = (): Promise<Me> => authFetch("/me");
+
+export const getAdminSummary = (): Promise<AdminSummary> => authFetch("/admin/summary");
